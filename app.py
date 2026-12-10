@@ -59,13 +59,13 @@ def load_raw_data():
 def preprocess_data(df):
     clean_df = df.copy()
 
-    # Handle missing values: fill categorical columns with mode, numeric columns with median
+    # Handle missing values: fill numeric columns with median, text/categorical columns with mode
     for col in clean_df.columns:
         if clean_df[col].isnull().sum() > 0:
-            if clean_df[col].dtype == "object":
-                clean_df[col] = clean_df[col].fillna(clean_df[col].mode()[0])
-            else:
+            if pd.api.types.is_numeric_dtype(clean_df[col]):
                 clean_df[col] = clean_df[col].fillna(clean_df[col].median())
+            else:
+                clean_df[col] = clean_df[col].fillna(clean_df[col].mode()[0])
 
     # New Column 1: Study_Efficiency = Exam_Score / Hours_Studied (safe from division by zero)
     clean_df["Study_Efficiency"] = np.where(
